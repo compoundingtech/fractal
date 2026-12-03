@@ -60,7 +60,7 @@ impl Adapter {
             return Err("only the paired gateway fractal-client.sock is permitted".into());
         }
         let bearer = read_credential(credential_file)?;
-        let client = reqwest::Client::builder().unix_socket(socket).build()?;
+        let client = fractal_tls::client_builder().unix_socket(socket).build()?;
         Ok(Self { client, bearer, profile })
     }
 }

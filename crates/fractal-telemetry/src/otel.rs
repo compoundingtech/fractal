@@ -1266,6 +1266,8 @@ pub struct Telemetry {
 
 impl Telemetry {
     pub fn init(unit: Unit, node: Option<&str>) -> Self {
+        // OTLP's blocking HTTP exporters construct their own reqwest clients.
+        fractal_tls::install_provider();
         let mut telemetry = Self {
             tracer_provider: None,
             meter_provider: None,

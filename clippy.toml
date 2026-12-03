@@ -1,0 +1,13 @@
+# CI's Clippy ratchet rejects new uses, including those inside macros and tests.
+# Type-specific Default impls cannot be banned: https://github.com/rust-lang/rust-clippy/issues/8581.
+# Split-crate CI can omit reqwest's optional blocking API; enforce those bans whenever it is enabled.
+disallowed-methods = [
+  { path = "reqwest::Client::new", reason = "Use fractal_tls::client() to install the post-quantum TLS provider first." },
+  { path = "reqwest::Client::builder", reason = "Use fractal_tls::client_builder() to install the post-quantum TLS provider first." },
+  { path = "reqwest::ClientBuilder::new", reason = "Use fractal_tls::client_builder() to install the post-quantum TLS provider first." },
+  { path = "reqwest::get", reason = "Use fractal_tls::client().get(...).send() to install the post-quantum TLS provider first." },
+  { path = "reqwest::blocking::Client::new", allow-invalid = true, reason = "Call fractal_tls::install_provider() before constructing a blocking HTTP client; keep the exception at that boundary." },
+  { path = "reqwest::blocking::Client::builder", allow-invalid = true, reason = "Call fractal_tls::install_provider() before constructing a blocking HTTP client; keep the exception at that boundary." },
+  { path = "reqwest::blocking::ClientBuilder::new", allow-invalid = true, reason = "Call fractal_tls::install_provider() before constructing a blocking HTTP client; keep the exception at that boundary." },
+  { path = "reqwest::blocking::get", allow-invalid = true, reason = "Call fractal_tls::install_provider() before issuing a blocking HTTP request; keep the exception at that boundary." },
+]

@@ -2060,7 +2060,7 @@ async fn fresh_retry_after_accepted_but_unanswered_exchange_applies_envelope_onc
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let peer = PeerConfig { name: "target".into(), url: format!("http://{}", listener.local_addr().unwrap()) };
     let server = tokio::spawn(axum::serve(listener, router).into_future());
-    let http = reqwest::Client::builder().timeout(Duration::from_millis(250)).build().unwrap();
+    let http = fractal_tls::client_builder().timeout(Duration::from_millis(250)).build().unwrap();
     let result = post_signed_to::<_, ReplicationExchange>(
         &http, &peer, "source", &auth,
         &FleetContext::legacy(BTreeSet::from(["target".into()])),

@@ -471,7 +471,7 @@ impl Client {
         let deadlines = ClientDeadlines::default();
         Self {
             endpoint,
-            http: reqwest::Client::builder()
+            http: fractal_tls::client_builder()
                 .connect_timeout(deadlines.connect)
                 .build()
                 .expect("the st HTTP client configuration is valid"),
@@ -1097,6 +1097,7 @@ impl Client {
                 spawn_terminal_bridge(websocket)
             }
             Endpoint::Http(base) => {
+                fractal_tls::install_provider();
                 let base = base
                     .strip_prefix("http://")
                     .map(|value| format!("ws://{value}"))
@@ -2161,7 +2162,7 @@ mod tests {
             let _entered = span.enter();
             let websocket = terminal_request("ws://localhost/v1/terminal").unwrap();
             let http = fractal_client::propagation::inject_http(
-                reqwest::Client::new().get("http://localhost/v1/health"),
+                fractal_tls::client().get("http://localhost/v1/health"),
             ).build().unwrap();
             for headers in [websocket.headers(), http.headers()] {
                 assert!(!headers.contains_key("traceparent"));
@@ -2266,7 +2267,7 @@ mod tests {
         };
         Client {
             endpoint,
-            http: reqwest::Client::builder()
+            http: fractal_tls::client_builder()
                 .connect_timeout(deadlines.connect)
                 .build()
                 .unwrap(),

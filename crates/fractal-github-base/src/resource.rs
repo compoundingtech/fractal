@@ -274,7 +274,7 @@ fn github_client() -> reqwest::Client {
     static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
     CLIENT
         .get_or_init(|| {
-            reqwest::Client::builder()
+            fractal_tls::client_builder()
                 // Follow REST redirects explicitly so every HTTP hop is admitted.
                 .redirect(reqwest::redirect::Policy::none())
                 .retry(reqwest::retry::never())
@@ -1355,7 +1355,7 @@ mod tests {
                 "path":["repository","pullRequests","nodes",0,"commits"]
             }]}))
         }).await;
-        let error = github_graphql_with_cache_eligibility(&reqwest::Client::new(),
+        let error = github_graphql_with_cache_eligibility(&fractal_tls::client(),
             &fixture.base, &GithubAuth::test("fixture-pat"), "query { repository { id } }",
             json!({})).await.unwrap_err().to_string();
         assert!(error.contains("Resource not accessible by integration"));
@@ -1383,7 +1383,7 @@ mod tests {
                 (reqwest::StatusCode::OK, body.clone())
             }).await;
             let ids = ["I_gone".to_owned(), "I_live".to_owned()];
-            let error = github_graphql_nodes(&reqwest::Client::new(), &fixture.base,
+            let error = github_graphql_nodes(&fractal_tls::client(), &fixture.base,
                 &GithubAuth::test("fixture-pat"), "query($ids:[ID!]!){nodes(ids:$ids){id}}",
                 &[&ids[0], &ids[1]]).await.unwrap_err();
             if errors.as_array().unwrap().iter().any(|error| error["type"] == "RATE_LIMITED") {
@@ -1396,7 +1396,7 @@ mod tests {
         let fixture = crate::github_http::app_read::tests::server(move |_, _, _| {
             (reqwest::StatusCode::OK, json!({"data": {"nodes": [null]}, "errors": [missing]}))
         }).await;
-        assert!(github_graphql_with_cache_eligibility(&reqwest::Client::new(), &fixture.base,
+        assert!(github_graphql_with_cache_eligibility(&fractal_tls::client(), &fixture.base,
             &GithubAuth::test("fixture-pat"), "query($ids:[ID!]!){nodes(ids:$ids){id}}",
             json!({"ids": ["I_gone"]})).await.is_err());
     }

@@ -62,7 +62,7 @@ pub(super) fn validate(url: &reqwest::Url, allow_public_http: bool) -> Result<()
 pub(super) fn client(endpoint: &str, allow_public_http: bool) -> Result<reqwest::Client> {
     let url = reqwest::Url::parse(endpoint)?;
     validate(&url, allow_public_http)?;
-    let mut client = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none());
+    let mut client = fractal_tls::client_builder().redirect(reqwest::redirect::Policy::none());
     if url.scheme() == "http" {
         eprintln!(
             "HTTP carries pairing codes and credentials across this address. It must already be an encrypted path, such as Tailscale/WireGuard or an SSH tunnel."

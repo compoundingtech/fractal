@@ -544,7 +544,7 @@ impl ClientRelay {
                     })
                     .transpose()?,
             ),
-            http: reqwest::Client::builder()
+            http: fractal_tls::client_builder()
                 .connect_timeout(Duration::from_secs(3))
                 .build()?,
             links: None,
@@ -2516,7 +2516,7 @@ mod tests {
             node: "gateway".into(),
             peers: Vec::new(),
             auth: FleetAuth::test("fleet-test", &[7; 32]),
-            http: reqwest::Client::new(),
+            http: fractal_tls::client(),
             links: Some(Arc::new(Store::open_memory("gateway").unwrap())),
             observed: Arc::default(),
             membership: Arc::new(std::sync::Mutex::new(Some((

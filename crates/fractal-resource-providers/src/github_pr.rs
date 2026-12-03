@@ -249,7 +249,7 @@ impl GitHubPrInvocation {
             .checked_add(self.config.total_timeout)
             .ok_or(PullRequestError::DeadlineExceeded)?;
         let address = resolve_public_api_address(&self.control, deadline).await?;
-        let client = reqwest::Client::builder()
+        let client = fractal_tls::client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(self.config.connect_timeout)
             .gzip(true)

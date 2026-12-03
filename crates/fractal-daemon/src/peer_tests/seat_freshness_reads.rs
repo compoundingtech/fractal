@@ -548,7 +548,7 @@ async fn doctors_late_mail_counts_a_relay_hosts_seat_by_its_answer() {
 async fn a_host_refuses_an_unsigned_read_and_signs_its_refusal_of_a_bad_one() {
     let root = tempfile::tempdir().unwrap();
     let (_owner, url, _cedar, _birch) = owner(root.path()).await;
-    let http = reqwest::Client::new();
+    let http = fractal_tls::client();
     let target = format!("{url}{SEAT_FRESHNESS_READS_PATH}");
     let unsigned = http
         .post(&target)

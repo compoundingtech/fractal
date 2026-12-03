@@ -94,7 +94,7 @@ impl OtlpExporter {
             );
         }
         Ok(Self {
-            client: reqwest::Client::builder()
+            client: fractal_tls::client_builder()
                 .timeout(Duration::from_secs(30))
                 .build()?,
             url: config.logs_url(),

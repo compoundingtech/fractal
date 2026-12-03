@@ -213,7 +213,7 @@ observer "garden-main" { resource "resource/garden-main"; provider "github.ref";
                 .await.unwrap().unwrap();
             let base = format!("http://{}", bound.local_addr().unwrap());
             tokio::spawn(bound.serve());
-            Self { _root: root, secret_file, store, base, client: reqwest::Client::new() }
+            Self { _root: root, secret_file, store, base, client: fractal_tls::client() }
         }
 
         fn write_secret(&self, mode: u32) {

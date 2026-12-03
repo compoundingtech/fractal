@@ -65,7 +65,7 @@ fn quota_url(base: &str) -> anyhow::Result<reqwest::Url> {
 }
 
 async fn fetch(base: &str) -> anyhow::Result<Value> {
-    let client = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).no_proxy()
+    let client = fractal_tls::client_builder().redirect(reqwest::redirect::Policy::none()).no_proxy()
         .connect_timeout(Duration::from_secs(2)).timeout(Duration::from_secs(5)).build()?;
     let mut response = client.get(quota_url(base)?).header(reqwest::header::ACCEPT, "application/json")
         .send().await?.error_for_status()?;

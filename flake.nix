@@ -381,7 +381,7 @@
           CLI_BUILD_STAMP = buildStamp;
           ST2_EXECUTOR_BUILD_IDENTITY = buildStamp;
           AGENT_SPEC_REVISION = agentSpecRevision;
-          nativeBuildInputs = [ pkgs.bash pkgs.git pkgs.jq pkgs.python3 ]
+          nativeBuildInputs = [ pkgs.bash pkgs.git pkgs.jq pkgs.python3 pkgs.cmake pkgs.perl ]
             ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
           cargoTestFlags = sharedWorkspaceTestFlags ++ [
             "--lib" "--bins" "--test" "discovery" "--" "--test-threads=1"
@@ -594,6 +594,8 @@
             pkgs.git
             pkgs.installShellFiles
             pkgs.pkg-config
+            pkgs.cmake
+            pkgs.perl
           ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
           buildInputs = [ libghosttyVT ];
           # The daemon survival suite exercises the packaged PTY boundary. The client code
@@ -677,7 +679,7 @@
           LIBSQLITE3_SYS_USE_PKG_CONFIG = "0";
           ST3_DEPLOY_POLICY_TEST_MODE = name;
           ST3_DEPLOY_POLICY_FILE = if deployPolicyFile == null then "" else "${deployPolicyFile}";
-          nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
+          nativeBuildInputs = [ pkgs.cmake pkgs.perl ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
           cargoBuildFlags = [ "-p" "fractal-schema" ];
           cargoTestFlags = [ "-p" "fractal-schema" "--lib" "deploy_policy::tests" ];
           installPhase = ''touch "$out"'';
@@ -696,7 +698,7 @@
           LIBSQLITE3_SYS_USE_PKG_CONFIG = "0";
           cargoBuildFlags = [ "-p" "fractal-chatgpt" "--bin" "fractal-chatgpt" "--bin" "fractal-mcp" ];
           # .cargo/config.toml links Linux targets with mold.
-          nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
+          nativeBuildInputs = [ pkgs.cmake pkgs.perl ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
           # The shared daemon check runs the adapter's Rust tests.
           doCheck = false;
           # LIVE-MIGRATION BRIDGE arn:lmig:smalltalk:2026-11-01-fractal-chatgpt-alias — DELETE at contraction — https://github.com/compoundingtech/fractal/issues/3032
@@ -737,7 +739,7 @@
           dontCargoUseSystemLibs = true;
           LIBSQLITE3_SYS_USE_PKG_CONFIG = "0";
           cargoBuildFlags = [ "-p" "fractal-fabric-adapter" "--bin" "fractal-fabric-adapter" ];
-          nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
+          nativeBuildInputs = [ pkgs.cmake pkgs.perl ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
           # The shared daemon check runs the adapter's Rust tests.
           doCheck = false;
           # One-release bridge for pinned consumers of the old package and binary.
@@ -924,7 +926,7 @@
           LIBSQLITE3_SYS_USE_PKG_CONFIG = "0";
           cargoBuildFlags = [ "-p" "fractal-resource-providers" ];
           cargoTestFlags = [ "-p" "fractal-resource-providers" "--lib" "--test" "integration" ];
-          nativeBuildInputs = [ pkgs.bash pkgs.git pkgs.python3 pkgs.lld ptyPackage ]
+          nativeBuildInputs = [ pkgs.bash pkgs.git pkgs.python3 pkgs.lld pkgs.cmake pkgs.perl ptyPackage ]
             ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ];
           ST2_GITHUB_ISSUE_COMPONENT = providerComponentPath "st2_github_issue_component";
           ST2_GITHUB_PR_COMPONENT = providerComponentPath "st2_github_pr_component";
@@ -974,13 +976,20 @@
         packages.default = st3;
         # A null attribute name omits this output entirely on non-Darwin systems.
         packages.${if pkgs.stdenv.hostPlatform.isDarwin then "ios-rust-toolchain" else null} =
-          fenix.packages.${system}.combine [
-            fenix.packages.${system}.stable.cargo
-            fenix.packages.${system}.stable.rustc
-            fenix.packages.${system}.stable.rust-std
-            fenix.packages.${system}.targets.aarch64-apple-ios.stable.rust-std
-            fenix.packages.${system}.targets.aarch64-apple-ios-sim.stable.rust-std
-          ];
+          pkgs.symlinkJoin {
+            name = "fractal-ios-rust-toolchain";
+            paths = [
+              (fenix.packages.${system}.combine [
+                fenix.packages.${system}.stable.cargo
+                fenix.packages.${system}.stable.rustc
+                fenix.packages.${system}.stable.rust-std
+                fenix.packages.${system}.targets.aarch64-apple-ios.stable.rust-std
+                fenix.packages.${system}.targets.aarch64-apple-ios-sim.stable.rust-std
+              ])
+              pkgs.cmake
+              pkgs.perl
+            ];
+          };
 
         # `nix flake check` is the whole CI: it builds the package — which runs
         # the hermetic portion of the in-tree `cargo test` suite via doCheck —
@@ -2257,6 +2266,8 @@
             sccache
             pkgs.cargo-nextest
             pkgs.pkg-config
+            pkgs.cmake
+            pkgs.perl
           ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.mold ] ++ [
             # wasm guest modules (resource-profile resolvers) link with lld; nixpkgs rustc does
             # not bundle rust-lld the way the rustup toolchain does.

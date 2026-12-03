@@ -12,6 +12,7 @@ license = "MIT"
 test-support = ["fractal-telemetry/test-support", "fractal-store/test-support", "fractal-delivery/test-support", "fractal-missions/test-support", "fractal-seats/test-support", "fractal-attention/test-support", "fractal-evidence/test-support", "fractal-github/test-support", "fractal-peer/test-support", "fractal-reconcile/test-support", "fractal-api-core/test-support", "fractal-api-mailbox/test-support", "fractal-api-client-v0/test-support"]
 
 [dependencies]
+fractal-tls = { path = "../fractal-tls" }
 anyhow = "1"
 axum = { version = "0.8", features = ["json", "ws"] }
 base64 = "0.22"
@@ -44,7 +45,7 @@ pty-client = { git = "https://github.com/compoundingtech/pty", rev = "d0e816ac41
 pty-core = { git = "https://github.com/compoundingtech/pty", rev = "d0e816ac4129c97f39473855bb4fe527701ea07c" }
 pty-terminal = { git = "https://github.com/compoundingtech/pty", rev = "d0e816ac4129c97f39473855bb4fe527701ea07c" }
 resvg = "0.48"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider", "stream"] }
 ring = "0.17"
 rusqlite = { version = "0.32", features = ["bundled", "trace", "functions"] }
 serde = { version = "1", features = ["derive", "rc"] }

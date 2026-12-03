@@ -309,7 +309,7 @@ async fn leave_authority_request(
     let current = smallclaims::sync::leave_state_socket(api_socket).map_err(ApiError::internal)?;
     let send = async |path: &Path| {
         tracing::debug!(socket = %path.display(), "requesting leave authority");
-        let http = reqwest::Client::builder()
+        let http = fractal_tls::client_builder()
             .unix_socket(path)
             .timeout(timeout)
             .build()?;

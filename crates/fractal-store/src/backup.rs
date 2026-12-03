@@ -34,12 +34,12 @@ pub async fn create(endpoint: &Endpoint, destination: &Path) -> Result<()> {
     let mut output = tokio::fs::File::from_std(temporary.reopen()?);
     let (client, url) = match endpoint {
         Endpoint::Unix(_) | Endpoint::DiscoveredUnix(_) => (
-            reqwest::Client::builder()
+            fractal_tls::client_builder()
                 .unix_socket(endpoint.unix_socket().expect("Unix endpoint").as_ref())
                 .build()?,
             "http://localhost/v1/backup".to_owned(),
         ),
-        Endpoint::Http(base) => (reqwest::Client::new(), format!("{base}/v1/backup")),
+        Endpoint::Http(base) => (fractal_tls::client(), format!("{base}/v1/backup")),
         Endpoint::Fabric(_) => anyhow::bail!(
             "native Fabric endpoints only support client-v0 and health requests, not backups"
         ),
@@ -139,11 +139,11 @@ pub async fn create_stdout(endpoint: &Endpoint, max_wal_growth: u64) -> Result<S
     use futures_util::StreamExt;
     let (client, url) = match endpoint {
         Endpoint::Unix(_) | Endpoint::DiscoveredUnix(_) => (
-            reqwest::Client::builder()
+            fractal_tls::client_builder()
                 .unix_socket(endpoint.unix_socket().expect("Unix endpoint").as_ref()).build()?,
             "http://localhost/v1/backup".to_owned(),
         ),
-        Endpoint::Http(base) => (reqwest::Client::new(), format!("{base}/v1/backup")),
+        Endpoint::Http(base) => (fractal_tls::client(), format!("{base}/v1/backup")),
         Endpoint::Fabric(_) => anyhow::bail!("native Fabric endpoints do not support backups"),
     };
     let response = client.get(url)

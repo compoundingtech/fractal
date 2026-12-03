@@ -85,7 +85,7 @@ fn fast_client(endpoint: Endpoint) -> Client {
     };
     Client {
         endpoint,
-        http: reqwest::Client::builder()
+        http: fractal_tls::client_builder()
             .connect_timeout(deadlines.connect)
             .build()
             .unwrap(),
