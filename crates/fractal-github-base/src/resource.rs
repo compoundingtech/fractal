@@ -1396,7 +1396,7 @@ mod tests {
         let fixture = crate::github_http::app_read::tests::server(move |_, _, _| {
             (reqwest::StatusCode::OK, json!({"data": {"nodes": [null]}, "errors": [missing]}))
         }).await;
-        assert!(github_graphql_with_cache_eligibility(&reqwest::Client::new(), &fixture.base,
+        assert!(github_graphql_with_cache_eligibility(&fractal_tls::client(), &fixture.base,
             &GithubAuth::test("fixture-pat"), "query($ids:[ID!]!){nodes(ids:$ids){id}}",
             json!({"ids": ["I_gone"]})).await.is_err());
     }

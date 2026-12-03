@@ -459,7 +459,7 @@ async fn missing_receipt_before_deadline_or_unrelated_error_remains_uncertain() 
             )],
         ));
         assert!(
-            tick(&reqwest::Client::new(), &socket, dir.path())
+            tick(&fractal_tls::client(), &socket, dir.path())
                 .await
                 .is_err()
         );
@@ -531,7 +531,7 @@ async fn concurrent_invite_lock_fences_reconciliation() {
     let _lock = pairing_lock(dir.path(), false).unwrap();
     assert!(
         tick(
-            &reqwest::Client::new(),
+            &fractal_tls::client(),
             &dir.path().join("absent.sock"),
             dir.path()
         )

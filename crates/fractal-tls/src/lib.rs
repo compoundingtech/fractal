@@ -22,12 +22,14 @@ pub fn install_provider() {
 }
 
 /// The ordinary reqwest builder with explicit provider initialization, not a TLS override.
+#[allow(clippy::disallowed_methods, reason = "This boundary installs the TLS provider before constructing reqwest clients.")]
 pub fn client_builder() -> reqwest::ClientBuilder {
     install_provider();
     reqwest::Client::builder()
 }
 
 /// The ordinary reqwest client with explicit provider initialization.
+#[allow(clippy::disallowed_methods, reason = "This boundary installs the TLS provider before constructing reqwest clients.")]
 pub fn client() -> reqwest::Client {
     install_provider();
     reqwest::Client::new()

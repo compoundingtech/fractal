@@ -4794,6 +4794,7 @@ impl Client {
             .await
             .map_err(|error| ClientError::Transport(error.to_string()));
         }
+        fractal_tls::install_provider();
         tokio_tungstenite::connect_async_with_config(request, config, false)
             .await
             .map_err(|error| ClientError::Transport(error.to_string()))

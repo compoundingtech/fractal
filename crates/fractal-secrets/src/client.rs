@@ -1097,6 +1097,7 @@ impl Client {
                 spawn_terminal_bridge(websocket)
             }
             Endpoint::Http(base) => {
+                fractal_tls::install_provider();
                 let base = base
                     .strip_prefix("http://")
                     .map(|value| format!("ws://{value}"))

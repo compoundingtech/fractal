@@ -33,7 +33,7 @@ Its inputs are therefore:
 |---|---|
 | Rust sources and manifests | every workspace member's directory (`crates/`, `components/`, and `examples/client-tui/`), `Cargo.toml`, `Cargo.lock`, `.cargo/` |
 | toolchain | `flake.lock`, `flake.nix` (nixpkgs' cargo, rustc and clippy in `devShells.default`; there is no `rust-toolchain` file) |
-| lint config | none in files today: no `clippy.toml`, no `[lints]` table, no crate-level `deny`/`warn`. The key must still include `clippy.toml`, `.clippy.toml` and every manifest (already included), so that adding one changes the key |
+| lint config | `clippy.toml` disallows raw reqwest constructors outside the provider-installing `fractal-tls` boundary. The key includes `clippy.toml`, `.clippy.toml` and every manifest, so changing the policy changes the key |
 | verdict data | `.github/clippy-baseline.json`, `.github/clippy-splits.json` |
 | the base | only through the base's copy of `.github/clippy-baseline.json` (`baseline_at_ref`). The ratchet fails if the tree's baseline rose above the base's |
 | codegen check | `docs/st3/client-v0/schemas/`, `clients/swift/FractalClient/Sources/FractalClient/`, `clients/typescript/fractal-client/` (its `*.generated.ts`) |
