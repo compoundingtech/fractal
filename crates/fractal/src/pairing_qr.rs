@@ -47,7 +47,7 @@ pub(super) async fn gateway_is_begin_member(
     gateway: &reqwest::Url,
     local_member: &str,
 ) -> Result<bool> {
-    let client = reqwest::Client::builder()
+    let client = fractal_tls::client_builder()
         .timeout(std::time::Duration::from_secs(3))
         .redirect(reqwest::redirect::Policy::none())
         .build()?;

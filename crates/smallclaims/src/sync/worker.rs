@@ -2546,7 +2546,7 @@ fn worker_interval(default: Duration) -> Duration {
 
 /// The HTTP client one dialer exchanges with: short connects, and a bound on each exchange.
 pub fn replication_http_client() -> reqwest::Client {
-    reqwest::Client::builder()
+    fractal_tls::client_builder()
         .connect_timeout(Duration::from_secs(3))
         .timeout(REPLICATION_EXCHANGE_TIMEOUT)
         // Bound idle reuse independently of carrier tunnel and TCP liveness.

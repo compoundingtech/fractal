@@ -6,6 +6,7 @@ description = "Fractal terminal UI library"
 license = "MIT"
 
 [dependencies]
+fractal-tls = { path = "../fractal-tls" }
 clap = { version = "4", features = ["derive"] }
 anyhow = "1"
 crossterm = "0.29"

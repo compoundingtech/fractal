@@ -10,6 +10,7 @@ publish = false
 # needs a dev-dependency on the daemon any more (fractal-client had one, which closed a cycle with the daemon).
 
 [dev-dependencies]
+fractal-tls = { path = "../fractal-tls" }
 fractal-daemon = { path = "../fractal-daemon", features = ["test-support"] }
 fractal-client = { path = "../fractal-client" }
 fractal-feed = { path = "../fractal-feed" }
@@ -21,7 +22,7 @@ hex = "0.4"
 http-body-util = "0.1"
 hyper = { version = "1", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider"] }
 ring = "0.17"
 serde_json = "1"
 sha2 = "0.10"

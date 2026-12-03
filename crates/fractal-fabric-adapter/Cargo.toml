@@ -6,6 +6,7 @@ description = "External local Fractal fleet membership to Fabric runtime-peers a
 license = "MIT"
 
 [dependencies]
+fractal-tls = { path = "../fractal-tls" }
 anyhow = "1"
 blake3 = "1"
 clap = { version = "4", features = ["derive"] }

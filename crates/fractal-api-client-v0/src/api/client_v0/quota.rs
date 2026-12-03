@@ -44,7 +44,7 @@ pub(super) async fn read(Extension(session): Extension<ClientSession>) -> Result
 async fn fetch(url: &str) -> anyhow::Result<QuotaSnapshot> {
     let url = reqwest::Url::parse(url)?;
     anyhow::ensure!(matches!(url.scheme(), "http" | "https") && url.username().is_empty() && url.password().is_none(), "invalid quota source URL");
-    let client = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none())
+    let client = fractal_tls::client_builder().redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(2)).timeout(Duration::from_secs(5)).build()?;
     let mut response = client.get(url).send().await?.error_for_status()?;
     let mut bytes = Vec::new();

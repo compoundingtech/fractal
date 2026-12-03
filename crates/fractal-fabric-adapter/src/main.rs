@@ -383,7 +383,7 @@ async fn main() -> Result<()> {
         Some(path) => path,
         None => default_st_socket()?,
     };
-    let client = reqwest::Client::builder()
+    let client = fractal_tls::client_builder()
         .default_headers(reqwest::header::HeaderMap::from_iter([(
             reqwest::header::HeaderName::from_static("x-st3-client"),
             reqwest::header::HeaderValue::from_static(concat!("fractal-fabric-adapter ", env!("CARGO_PKG_VERSION"))),
@@ -571,7 +571,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let socket = tmp.path().join("st.sock");
         let server = local_api(&socket, "200 OK", body).await;
-        let client = reqwest::Client::builder()
+        let client = fractal_tls::client_builder()
             .unix_socket(socket)
             .build()
             .unwrap();
@@ -670,7 +670,7 @@ mod tests {
             let known = BTreeSet::from(["fleet-before".to_owned()]);
             save(&tmp.path().join("owners.json"), &known).unwrap();
             let server = local_api(&socket, status, body).await;
-            let client = reqwest::Client::builder()
+            let client = fractal_tls::client_builder()
                 .unix_socket(socket)
                 .build()
                 .unwrap();
@@ -696,7 +696,7 @@ mod tests {
             })),
         )
         .await;
-        let client = reqwest::Client::builder()
+        let client = fractal_tls::client_builder()
             .unix_socket(socket)
             .build()
             .unwrap();

@@ -1693,7 +1693,7 @@ async fn generated_client_conforms_over_paired_loopback_and_rejects_bad_credenti
         .await
         .unwrap();
 
-    let http = reqwest::Client::new();
+    let http = fractal_tls::client();
 
     let client = Client::fabric_loopback(&base, &paired.value.credential);
     let capabilities: Envelope<Capabilities> = client.capabilities().await.unwrap();

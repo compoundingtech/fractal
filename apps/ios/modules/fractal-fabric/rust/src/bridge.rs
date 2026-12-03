@@ -48,7 +48,9 @@ impl Bridge {
         mode: PathMode,
     ) -> Result<Self> {
         validate_service(&service)?;
-        let builder = Endpoint::builder(presets::N0).secret_key(key);
+        let builder = Endpoint::builder(presets::N0)
+            .crypto_provider(std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
+            .secret_key(key);
         let builder = match mode {
             PathMode::Auto => builder,
             PathMode::Direct => builder.clear_relay_transports(),
@@ -814,6 +816,7 @@ mod tests {
             let addr = addr.clone();
             async move {
                 let endpoint = Endpoint::builder(presets::N0)
+                    .crypto_provider(std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
                     .secret_key(key)
                     .bind()
                     .await?;

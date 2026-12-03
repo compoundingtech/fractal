@@ -1,5 +1,5 @@
 use fractal_daemon::{api, web};
-use reqwest::{Client, StatusCode, header};
+use reqwest::{StatusCode, header};
 
 #[tokio::test]
 async fn browser_admission_matrix() {
@@ -24,7 +24,7 @@ async fn browser_admission_matrix() {
     }).unwrap();
     state.store.apply_as(&intent, &preview.subject_tokens, "web-budget-fixture", Some("person/robin")).unwrap();
     let server = tokio::spawn(prepared.serve(state, Default::default()));
-    let client = Client::builder().redirect(reqwest::redirect::Policy::none()).build().unwrap();
+    let client = fractal_tls::client_builder().redirect(reqwest::redirect::Policy::none()).build().unwrap();
     let url = format!("http://{address}");
     assert_eq!(client.get(&url).send().await.unwrap().status(), StatusCode::UNAUTHORIZED);
     let login = client.get(&launch).send().await.unwrap();

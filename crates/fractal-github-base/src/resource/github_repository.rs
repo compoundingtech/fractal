@@ -2561,7 +2561,7 @@ mod tests {
                 {"id":"opaque-issue","state":"CLOSED"}, {"id":"opaque-pull","state":"MERGED"}
             ]}}))
         }).await;
-        let details = open_pull_requests(&reqwest::Client::new(), &fixture.base,
+        let details = open_pull_requests(&fractal_tls::client(), &fixture.base,
             &GithubAuth::test("fixture-pat"), Duration::ZERO, "pat-fixture/repo",
             ("pat-fixture", "repo"), true, false, true, &BTreeSet::new(), false,
             &[("opaque-issue".into(), false), ("opaque-pull".into(), true)]).await.unwrap();
@@ -2596,7 +2596,7 @@ mod tests {
             } else { assert_eq!(authorization, "Bearer fixture-pat"); json!({"data":data}) })
         }).await;
         for _ in 0..2 {
-            open_pull_requests(&reqwest::Client::new(), &fixture.base, &auth,
+            open_pull_requests(&fractal_tls::client(), &fixture.base, &auth,
                 Duration::ZERO, "forbidden-pulls/repo", (owner, "repo"), false, false, true,
                 &BTreeSet::new(), true, &[("opaque-issue".into(), false), ("opaque-pull".into(), true)]).await.unwrap();
         }
@@ -2650,7 +2650,7 @@ mod tests {
                 (StatusCode::OK, json!({"data":{"nodes":[{"id":"opaque-pull","state":"MERGED"}]}}))
             }
         }).await;
-        let details = open_pull_requests(&reqwest::Client::new(), &fixture.base, &auth,
+        let details = open_pull_requests(&fractal_tls::client(), &fixture.base, &auth,
             Duration::ZERO, "mixed-fixture/repo", (owner, "repo"), true, false, true,
             &BTreeSet::new(), true, &[("opaque-issue".into(), false), ("opaque-pull".into(), true)]).await.unwrap();
         assert_eq!(details.identities_read, 2);
@@ -2661,7 +2661,7 @@ mod tests {
             assert!(pull["checks"].as_array().unwrap().iter().any(|check| check["name"] == "legacy/build" && check["conclusion"] == "failure"));
             assert!(pull["checks"].as_array().unwrap().iter().any(|check| check["name"] == "lint"));
         }
-        let reused = open_pull_requests(&reqwest::Client::new(), &fixture.base, &auth,
+        let reused = open_pull_requests(&fractal_tls::client(), &fixture.base, &auth,
             Duration::ZERO, "mixed-fixture/repo", (owner, "repo"), false, false, false,
             &BTreeSet::new(), true, &[("opaque-issue".into(), false), ("opaque-pull".into(), true)]).await.unwrap();
         assert_eq!(reused.identities_read, 0, "intentional PAT status reads must preserve the GraphQL detail cache");
@@ -2701,7 +2701,7 @@ mod tests {
                 "statuses":[{"context":"legacy/build","state":"success"}]}))
         }).await;
         for _ in 0..2 {
-            let details = open_pull_requests(&reqwest::Client::new(), &fixture.base, &auth,
+            let details = open_pull_requests(&fractal_tls::client(), &fixture.base, &auth,
                 Duration::ZERO, "status-etag-fixture/repo", (owner, "repo"), true, false, true,
                 &BTreeSet::new(), true, &[]).await.unwrap();
             assert!(details.open[0]["checks"].as_array().unwrap().iter().any(|check| check["name"] == "legacy/build"));
@@ -2724,7 +2724,7 @@ mod tests {
     async fn read_pull_pages(base: &str, identities: &[String]) -> Result<RepositoryDetails> {
         let identities = identities.iter().map(|id| (id.clone(), false)).collect::<Vec<_>>();
         open_pull_requests(
-            &reqwest::Client::new(), base, &GithubAuth::test("fixture-auth"),
+            &fractal_tls::client(), base, &GithubAuth::test("fixture-auth"),
             Duration::ZERO, "github/acme/garden", ("acme", "garden"),
             true, false, true, &BTreeSet::new(), true, &identities,
         )
@@ -2738,7 +2738,7 @@ mod tests {
         let read = |webhook_covered: bool| {
             let base = base.clone();
             async move {
-                open_pull_requests(&reqwest::Client::new(), &base, &GithubAuth::test("fixture-auth"),
+                open_pull_requests(&fractal_tls::client(), &base, &GithubAuth::test("fixture-auth"),
                     Duration::ZERO, "acme/garden", ("acme", "garden"), false, webhook_covered, true,
                     &BTreeSet::new(), true, &[]).await.unwrap();
             }
@@ -3740,7 +3740,7 @@ mod tests {
             .to_string(),
         );
         let result = open_pull_requests(
-            &reqwest::Client::new(),
+            &fractal_tls::client(),
             &base,
             &GithubAuth::test("fixture-auth"),
             Duration::ZERO,
@@ -3776,7 +3776,7 @@ mod tests {
             PULL_REQUEST_PAGE_SIZE,
         ));
         let error = open_pull_requests(
-            &reqwest::Client::new(),
+            &fractal_tls::client(),
             &overflow_base,
             &GithubAuth::test("fixture-auth"),
             Duration::ZERO,
