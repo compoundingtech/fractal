@@ -8,7 +8,9 @@ use std::sync::Once;
 pub fn install_provider() {
     static INSTALLED: Once = Once::new();
     INSTALLED.call_once(|| {
-        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+        if rustls::crypto::CryptoProvider::get_default().is_none() {
+            let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+        }
         let provider = rustls::crypto::CryptoProvider::get_default()
             .expect("TLS provider installation must establish a default");
         assert_eq!(
