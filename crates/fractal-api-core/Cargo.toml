@@ -10,6 +10,7 @@ license = "MIT"
 test-support = ["fractal-reconcile/test-support", "tokio/test-util"]
 
 [dependencies]
+fractal-tls = { path = "../fractal-tls" }
 fractal-reconcile = { path = "../fractal-reconcile" }
 fractal-store = { path = "../fractal-store" }
 fractal-github = { path = "../fractal-github" }
@@ -34,7 +35,7 @@ opentelemetry_sdk = { version = "0.30", features = ["spec_unstable_metrics_views
 pty-client = { git = "https://github.com/compoundingtech/pty", rev = "d0e816ac4129c97f39473855bb4fe527701ea07c" }
 pty-core = { git = "https://github.com/compoundingtech/pty", rev = "d0e816ac4129c97f39473855bb4fe527701ea07c" }
 pty-terminal = { git = "https://github.com/compoundingtech/pty", rev = "d0e816ac4129c97f39473855bb4fe527701ea07c" }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider", "stream"] }
 ring = "0.17"
 rusqlite = { version = "0.32", features = ["bundled", "trace", "functions"] }
 serde = { version = "1", features = ["derive"] }

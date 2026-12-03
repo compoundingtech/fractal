@@ -3313,7 +3313,7 @@ async fn a_flood_of_invalid_join_requests_does_not_block_a_valid_join() {
     let a = anchor(root.path(), "a").await;
     let code = a.invite("b", &[]);
     let url = format!("http://127.0.0.1:{}/v1/fleet/join", a.port);
-    let http = reqwest::Client::new();
+    let http = fractal_tls::client();
     let well_formed = |invite: String| {
         json!({
             "protocol": "st3-join-v1", "invite": invite, "name": "b", "mode": "listening",

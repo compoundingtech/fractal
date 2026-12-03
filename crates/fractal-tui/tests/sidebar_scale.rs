@@ -54,7 +54,7 @@ async fn socket_load(count: usize, sustained: bool) {
         server.await.expect("private scale daemon task failed").expect("private scale daemon startup failed");
         panic!("private scale daemon exited without signaling readiness");
     }
-    let http = reqwest::Client::builder().unix_socket(socket).build().unwrap();
+    let http = fractal_tls::client_builder().unix_socket(socket).build().unwrap();
     let (person, uuid) = CONTAINER.strip_prefix("arrangement/person/").unwrap().split_once('/').unwrap();
     let memberships_url = format!("http://localhost/v1/client/arrangements/{person}/{uuid}/memberships");
     let mut samples = Vec::new();

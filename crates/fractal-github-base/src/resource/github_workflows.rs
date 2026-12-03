@@ -626,7 +626,7 @@ mod tests {
 
     async fn poll(base: &str, ledger: &crate::resource::test_github::MemoryLedger, now: chrono::DateTime<chrono::Utc>) {
         let auth = GithubAuth::test("fixture-auth");
-        record_workflow_runs(&reqwest::Client::new(), base, "acme/garden", &auth, Duration::ZERO, ledger,
+        record_workflow_runs(&fractal_tls::client(), base, "acme/garden", &auth, Duration::ZERO, ledger,
             now.timestamp_millis() as u64).await;
     }
 
@@ -639,7 +639,7 @@ mod tests {
         github.route(&listing(GROUPS, now), json!({"total_count": 0, "workflow_runs": []}));
         github.route(&newest(PULLS), json!({"total_count": 9, "workflow_runs": [{"id": 1, "created_at": now.to_rfc3339()}]}));
         github.route(&newest(GROUPS), json!({"total_count": 9, "workflow_runs": [{"id": 2, "created_at": "2020-01-01T00:00:00Z"}]}));
-        let client = reqwest::Client::new();
+        let client = fractal_tls::client();
         let auth = GithubAuth::test("fixture-auth");
         let now_ms = now.timestamp_millis() as u64;
         let error = completed_workspace_runs(&client, &base, "acme/garden", &auth, Duration::ZERO, now_ms).await.unwrap_err();

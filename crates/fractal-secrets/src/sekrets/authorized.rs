@@ -252,7 +252,7 @@ impl Http {
             .thread_name("sekrets-http")
             .enable_all()
             .build()?;
-        let client = reqwest::Client::builder()
+        let client = fractal_tls::client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .retry(reqwest::retry::never())
             .timeout(std::time::Duration::from_secs(60))

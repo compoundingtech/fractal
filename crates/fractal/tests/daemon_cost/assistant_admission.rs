@@ -165,7 +165,7 @@ async fn authenticated_get_during_pairing() {
     let fabric_app = api::fabric_router(state.clone());
     let fabric = tokio::spawn(async move { axum::serve(listener, fabric_app).await.unwrap(); });
     let owner = Client::unix_as(&socket, OWNER).unwrap();
-    let http = reqwest::Client::builder().no_proxy().build().unwrap();
+    let http = fractal_tls::client_builder().no_proxy().build().unwrap();
     let signer = key();
     let mut sessions = Vec::new();
     for mode in ["approval-once", "caller-bound-allow"] {

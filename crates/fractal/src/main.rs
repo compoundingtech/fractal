@@ -5580,6 +5580,7 @@ fn deprecated_binary_name(
 /// The `fractal` executable's entry point. The fractal-cli package bakes the build identity and hands it
 /// over here, before anything reads the version: clap's `--version`, telemetry, the API, hook receipts, stui.
 pub fn main(cli_build_stamp: Option<&'static str>, local_build_stamp: Option<&'static str>) -> ExitCode {
+    fractal_tls::install_provider();
     // CompleteEnv's dynamic callback uses COMPLETE; empty and "0" disable it.
     let completing = std::env::var_os("COMPLETE")
         .is_some_and(|value| !value.is_empty() && value != "0");

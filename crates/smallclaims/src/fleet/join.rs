@@ -711,7 +711,7 @@ async fn join_inner(options: &JoinOptions, adapter: Option<&Path>) -> Result<Joi
         serde_json::from_value(helper.receive().await?["response"].clone()).context("decode adapter join answer")?
     } else {
         let url = url.context("HTTP join route is missing")?;
-        let http = reqwest::Client::builder()
+        let http = fractal_tls::client_builder()
             .connect_timeout(std::time::Duration::from_secs(5))
             .timeout(std::time::Duration::from_secs(30))
             .build()?;

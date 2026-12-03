@@ -3032,6 +3032,7 @@ fn population_gauges_export_exact_otlp_attribute_sets() {
         }));
         assert_eq!(store.running_subagents(now).unwrap().len(), 1);
         let snapshot = fractal_daemon::api::population_metrics::summarize(&store, &[]).unwrap();
+        fractal_tls::install_provider();
         let exporter = opentelemetry_otlp::MetricExporter::builder().with_http()
             .with_protocol(opentelemetry_otlp::Protocol::HttpJson).build().unwrap();
         let provider = opentelemetry_sdk::metrics::SdkMeterProvider::builder()

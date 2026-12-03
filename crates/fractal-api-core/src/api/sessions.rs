@@ -456,7 +456,7 @@ mod wire_tests {
             if let Some(offered) = offered {
                 request.headers_mut().insert("sec-websocket-protocol", offered.parse().unwrap());
             }
-            let response = reqwest::Client::new()
+            let response = fractal_tls::client()
                 .get(format!("http://{address}/"))
                 .headers(request.headers().clone())
                 .send()

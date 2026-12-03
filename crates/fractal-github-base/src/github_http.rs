@@ -811,7 +811,7 @@ mod tests {
 
     #[tokio::test]
     async fn authorized_destination_body_and_header_validation_refuses_before_the_rpc() {
-        let client = reqwest::Client::new();
+        let client = fractal_tls::client();
         for url in [
             "http://api.github.com/repos",
             "https://github.com/repos",
@@ -888,7 +888,7 @@ mod tests {
             let result = send_authorized_with(
                 Arc::new(crate::config::Config::default()),
                 "owner/daemon-gh",
-                reqwest::Client::new().get("https://api.github.com:443/repos/acme/garden"),
+                fractal_tls::client().get("https://api.github.com:443/repos/acme/garden"),
                 move |_, _, _| {
                     Ok(AuthorizedResponse {
                         status: 200,
@@ -928,7 +928,7 @@ mod tests {
             let expected_url = url.clone();
             let payload = br#"{"body":"fixture-comment"}"#;
             let response = send_authorized_with(config.clone(), "owner/daemon-gh",
-                reqwest::Client::new().request(reqwest::Method::from_bytes(method.as_bytes()).unwrap(), &url)
+                fractal_tls::client().request(reqwest::Method::from_bytes(method.as_bytes()).unwrap(), &url)
                     .header("if-none-match", "\"fixture-etag\"")
                     .header("accept", "application/vnd.github+json")
                     .header("x-github-api-version", "2022-11-28")
@@ -988,7 +988,7 @@ mod tests {
             let result = send_authorized_with(
                 Arc::new(crate::config::Config::default()),
                 "owner/daemon-gh",
-                reqwest::Client::new().post("https://api.github.com/graphql"),
+                fractal_tls::client().post("https://api.github.com/graphql"),
                 move |_, _, _| {
                     counted.fetch_add(1, Ordering::SeqCst);
                     Err(error)
@@ -1005,7 +1005,7 @@ mod tests {
         let result = send_authorized_with(
             Arc::new(crate::config::Config::default()),
             "owner/daemon-gh",
-            reqwest::Client::new().get("https://api.github.com/user"),
+            fractal_tls::client().get("https://api.github.com/user"),
             move |config, profile, request| {
                 authorized_request_at(&socket, config, profile, request)
             },
@@ -1086,7 +1086,7 @@ mod tests {
         let response = send_authorized_with(
             Arc::new(crate::config::Config::default()),
             "owner/daemon-gh",
-            reqwest::Client::new()
+            fractal_tls::client()
                 .post("https://api.github.com/repos/acme/garden/issues/1/comments")
                 .json(&serde_json::json!({"body":"fixture"})),
             move |config, profile, request| {
@@ -1281,7 +1281,7 @@ mod tests {
             .await
             .unwrap();
         let response = send(
-            reqwest::Client::new()
+            fractal_tls::client()
                 .post(&base)
                 .header("if-none-match", "fixture-etag")
                 .json(&serde_json::json!({"body":"fixture-comment"})),

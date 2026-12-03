@@ -459,7 +459,7 @@ pub(crate) mod tests {
                     (StatusCode::OK, Default::default(), json!({"data":{"ok":true}}))
                 }
             }).await;
-            let client = reqwest::Client::new();
+            let client = fractal_tls::client();
             let request = if graphql {
                 client.post(format!("{}/graphql", fixture.base)).json(&json!({"query":"query { viewer { login } }","variables":{"n":1}}))
             } else { client.get(format!("{}/repos/{owner}/repo/pulls", fixture.base)) };
@@ -480,7 +480,7 @@ pub(crate) mod tests {
         let root = tempfile::tempdir().unwrap();
         install(root.path(), "mutation-forbidden", "gh-ci", "fixture-app", chrono::Utc::now() + chrono::Duration::minutes(60));
         let auth = select(Some(root.path()), "mutation-forbidden", "gh-ci", &GithubAuth::test("fixture-pat"));
-        crate::github_http::send_read(reqwest::Client::new().post(format!("{}/graphql", fixture.base))
+        crate::github_http::send_read(fractal_tls::client().post(format!("{}/graphql", fixture.base))
             .json(&json!({"query":"mutation { addComment }"})), &auth).await.unwrap();
         assert_eq!(*calls.lock(), ["Bearer fixture-pat"]);
         assert_eq!(count("mutation-forbidden", "gh-ci", "forbidden"), 0);
@@ -504,7 +504,7 @@ pub(crate) mod tests {
                     "Resource not accessible by integration"
                 } else { "You have exceeded a secondary rate limit." }}))
             }).await;
-            let response = crate::github_http::send_read(reqwest::Client::new()
+            let response = crate::github_http::send_read(fractal_tls::client()
                 .get(format!("{}/repos/{owner}/repo/pulls", fixture.base)), &auth).await.unwrap();
             assert_eq!(response.status(), StatusCode::FORBIDDEN);
             assert_eq!(calls.load(Ordering::Relaxed), 1);
@@ -530,7 +530,7 @@ pub(crate) mod tests {
                 (StatusCode::UNAUTHORIZED, json!({}))
             } else { (StatusCode::OK, json!({"ok": true})) }
         }).await;
-        let client = reqwest::Client::new();
+        let client = fractal_tls::client();
         let response = crate::github_http::spend_as("fixture/app-rotation-accounting".into(),
             crate::github_http::send_read(client.get(format!("{}/repos/{owner}/repo/contents/a", server.base)), &auth)).await.unwrap();
         assert_eq!(response.status(), StatusCode::OK);
@@ -558,7 +558,7 @@ pub(crate) mod tests {
             recorded.lock().push((authorization.to_owned(), path.to_owned()));
             (StatusCode::UNAUTHORIZED, json!({}))
         }).await;
-        let client = reqwest::Client::new();
+        let client = fractal_tls::client();
         let response = crate::github_http::spend_as("fixture/app-rejection-accounting".into(),
             crate::github_http::send_read(client.get(format!("{}/repos/{owner}/repo/issues", server.base)), &auth)).await.unwrap();
         assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
@@ -589,7 +589,7 @@ pub(crate) mod tests {
             assert_eq!(authorization, expected, "{path}");
             (StatusCode::OK, json!({}))
         }).await;
-        let client = reqwest::Client::new();
+        let client = fractal_tls::client();
         for suffix in ["", "/branches/main", "/contents/a", "/pulls/1", "/pulls/1/reviews",
             "/commits/head/check-runs", "/actions/runs", "/issues", "/issues/1/comments", "/issues/comments/2",
             "/commits/head/status"] {
@@ -631,7 +631,7 @@ pub(crate) mod tests {
             };
             (status, response_headers, json!({}))
         }).await;
-        let client = reqwest::Client::builder()
+        let client = fractal_tls::client_builder()
             .redirect(reqwest::redirect::Policy::none()).build().unwrap();
         let response = crate::github_http::spend_as("fixture/retry-redirect-accounting".into(),
             crate::github_http::send_read(client.get(
@@ -669,7 +669,7 @@ mod response_accounting_tests {
             (status, serde_json::json!({}))
         }).await;
         let response = crate::github_http::spend_as("fixture/app-pat-success-accounting".into(),
-            crate::github_http::send_read(reqwest::Client::new().get(
+            crate::github_http::send_read(fractal_tls::client().get(
                 format!("{}/repos/{owner}/repo/pulls", fixture.base)), &auth)).await.unwrap();
         assert_eq!(response.status(), reqwest::StatusCode::OK);
         let report = crate::resource::github_usage_report();

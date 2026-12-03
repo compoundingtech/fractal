@@ -574,7 +574,7 @@ async fn failure_stage_distinguishes_connected_timeout_from_refused_connect() {
         read_request(&mut stream).await;
         std::future::pending::<()>().await;
     });
-    let client = reqwest::Client::builder()
+    let client = fractal_tls::client_builder()
         .connect_timeout(Duration::from_secs(3))
         .timeout(Duration::from_millis(250))
         .connector_layer(ExchangeConnectLayer)
@@ -622,7 +622,7 @@ async fn pooled_failure_reports_the_fresh_retry_connection_when_it_also_times_ou
         read_request(&mut stream).await;
         std::future::pending::<()>().await;
     });
-    let client = reqwest::Client::builder()
+    let client = fractal_tls::client_builder()
         .timeout(Duration::from_millis(250))
         .connector_layer(ExchangeConnectLayer)
         .build().unwrap();

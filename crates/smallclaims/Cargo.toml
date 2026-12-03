@@ -6,6 +6,7 @@ description = "A replicated claims graph: the claim log, its canonical order and
 license = "MIT"
 
 [dependencies]
+fractal-tls = { path = "../fractal-tls" }
 fractal-storage-version = { path = "../fractal-storage-version" }
 anyhow = "1"
 axum = { version = "0.8", features = ["json"] }
@@ -21,10 +22,10 @@ hyper = { version = "1", features = ["client", "http1"] }
 libc = "0.2"
 opentelemetry = { version = "0.30", default-features = false, features = ["metrics", "trace"] }
 parking_lot = "0.12"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider"] }
 ring = "0.17"
 rusqlite = { version = "0.32", features = ["bundled", "trace", "functions", "hooks"] }
-rustls = { version = "0.23", default-features = false, features = ["std"] }
+rustls.workspace = true
 serde = { version = "1", features = ["derive"] }
 # Claim bodies keep the writer's field order when they decode, so a claim hashed in insertion
 # order by an old build still verifies (see `hash::claim_id_is_content_hash`). Inside Fractal
@@ -55,6 +56,8 @@ smallclaims_self = { package = "smallclaims", path = ".", features = ["test-supp
 futures-util = "0.3"
 opentelemetry_sdk = { version = "0.30", features = ["testing"] }
 proptest = "1"
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "aws_lc_rs"] }
+tokio-rustls = { version = "0.26", default-features = false }
 tempfile = "3"
 tokio = { version = "1", features = ["full", "test-util"] }
 
