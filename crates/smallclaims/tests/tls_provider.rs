@@ -20,7 +20,7 @@ async fn negotiate(classical_only: bool) -> String {
         let mut tls = tokio_rustls::TlsAcceptor::from(Arc::new(config)).accept(tcp).await.unwrap();
         let group = tls.get_ref().1.negotiated_key_exchange_group().unwrap().name();
         let mut request = [0; 4096];
-        tls.read(&mut request).await.unwrap();
+        assert!(tls.read(&mut request).await.unwrap() > 0, "client closed before sending its request");
         let body = format!("{group:?}");
         tls.write_all(format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).as_bytes()).await.unwrap();
         tls.shutdown().await.unwrap();
