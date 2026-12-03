@@ -5,7 +5,7 @@ use tower::ServiceExt;
 
 fn disconnected_adapter() -> Adapter {
     Adapter {
-        client: reqwest::Client::builder().unix_socket("/nonexistent/fractal-chatgpt-tests/fractal-client.sock").build().unwrap(),
+        client: fractal_tls::client_builder().unix_socket("/nonexistent/fractal-chatgpt-tests/fractal-client.sock").build().unwrap(),
         bearer: "test-only-not-a-daemon-credential".into(),
         profile: Profile::ChatGpt,
     }
@@ -337,7 +337,7 @@ async fn bounded_reads_dispatch_exact_get_routes_queries_and_bearer_and_preserve
     );
     let server = tokio::spawn(async move { axum::serve(listener, gateway).await.unwrap() });
     let adapter = Adapter {
-        client: reqwest::Client::builder().unix_socket(socket).build().unwrap(),
+        client: fractal_tls::client_builder().unix_socket(socket).build().unwrap(),
         bearer: "test-only-read-credential".into(),
         profile: Profile::ChatGpt,
     };
@@ -368,7 +368,7 @@ async fn deprecated_aliases_dispatch_identically_for_all_fourteen_tools() {
     });
     let server = tokio::spawn(async move { axum::serve(listener, gateway).await.unwrap() });
     let mut adapter = Adapter {
-        client: reqwest::Client::builder().unix_socket(socket).build().unwrap(),
+        client: fractal_tls::client_builder().unix_socket(socket).build().unwrap(),
         bearer: "test-only-alias-credential".into(),
         profile: Profile::ChatGpt,
     };
@@ -430,7 +430,7 @@ async fn bounded_read_budget_denials_remain_incomplete_errors() {
     });
     let server = tokio::spawn(async move { axum::serve(listener, gateway).await.unwrap() });
     let adapter = Adapter {
-        client: reqwest::Client::builder().unix_socket(socket).build().unwrap(),
+        client: fractal_tls::client_builder().unix_socket(socket).build().unwrap(),
         bearer: "test-only-read-credential".into(),
         profile: Profile::ChatGpt,
     };
@@ -469,7 +469,7 @@ async fn alert_answer_maps_to_work_done_and_returns_direct_action_result_unchang
     ));
     let server = tokio::spawn(async move { axum::serve(listener, gateway).await.unwrap() });
     let adapter = Adapter {
-        client: reqwest::Client::builder().unix_socket(socket).build().unwrap(),
+        client: fractal_tls::client_builder().unix_socket(socket).build().unwrap(),
         bearer: "test-only-answer-credential".into(),
         profile: Profile::ChatGpt,
     };
@@ -572,7 +572,7 @@ async fn dispatch_telemetry_is_correlated_and_content_free() {
             (StatusCode::FORBIDDEN, r#"{"request_id":"REQUEST_SECRET_SENTINEL","code":"ERROR_SECRET_SENTINEL","message":"ERROR_CONTENT_SENTINEL"}"#)
         }));
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap(); });
-    let adapter = Adapter { client: reqwest::Client::builder().unix_socket(socket.as_path()).build().unwrap(),
+    let adapter = Adapter { client: fractal_tls::client_builder().unix_socket(socket.as_path()).build().unwrap(),
         bearer: "BEARER_SECRET_SENTINEL".into(), profile: Profile::ChatGpt };
     assert_eq!(call(&adapter, "st_alerts_list", &json!({"cursor":"CURSOR_SECRET_SENTINEL"})).await.unwrap()["request_id"], id);
     let mut args = send_arguments();
@@ -618,7 +618,7 @@ async fn dispatch_telemetry_records_decode_transport_and_cancelled_outcomes() {
             (StatusCode::PAYLOAD_TOO_LARGE, r#"{"code":"response-budget-exceeded","message":"BUDGET_CONTENT_SENTINEL"}"#)
         }));
     let server = tokio::spawn(async move { axum::serve(listener, router).await.unwrap(); });
-    let adapter = Adapter { client: reqwest::Client::builder().unix_socket(socket.as_path()).build().unwrap(), bearer: "test".into(), profile: Profile::ChatGpt };
+    let adapter = Adapter { client: fractal_tls::client_builder().unix_socket(socket.as_path()).build().unwrap(), bearer: "test".into(), profile: Profile::ChatGpt };
     assert_eq!(call(&adapter, ALERTS_LIST, &json!({})).await.unwrap_err()["code"], "invalid-daemon-response");
     assert_eq!(call(&adapter, MISSIONS_LIST, &json!({})).await.unwrap_err()["code"], "incomplete");
     assert_eq!(call(&disconnected_adapter(), ALERTS_LIST, &json!({})).await.unwrap_err()["code"], "unavailable");
@@ -788,7 +788,7 @@ async fn mcp_dispatches_all_fourteen_tools_over_only_the_existing_gateway_routes
             }
         });
     let server = tokio::spawn(async move { axum::serve(listener, gateway).await.unwrap() });
-    let adapter = Adapter { client:reqwest::Client::builder().unix_socket(socket).build().unwrap(),
+    let adapter = Adapter { client:fractal_tls::client_builder().unix_socket(socket).build().unwrap(),
         bearer:"test-only-mcp-credential".into(), profile:Profile::Mcp };
     let cases = [
         (ALERTS_LIST,"attention-rich",json!({})),
@@ -870,7 +870,7 @@ async fn both_profiles_preserve_gateway_write_denials_without_claiming_authority
     ));
     let server = tokio::spawn(async move { axum::serve(listener, gateway).await.unwrap() });
     for profile in [Profile::ChatGpt, Profile::Mcp] {
-        let adapter = Adapter { client: reqwest::Client::builder().unix_socket(socket.as_path()).build().unwrap(),
+        let adapter = Adapter { client: fractal_tls::client_builder().unix_socket(socket.as_path()).build().unwrap(),
             bearer: "test-only-read-credential".into(), profile };
         for name in [ALERT_ANSWER, MESSAGE_SEND] {
             let arguments = write_arguments(name);
@@ -967,7 +967,7 @@ async fn mcp_reads_a_fixture_slo_list_and_history_through_the_assistant_projecti
             async move { assert_eq!(uri.query(), Some("id=merge-latency%2Fp95&steps=3")); axum::Json(body) }
         }));
     let server = tokio::spawn(async move { axum::serve(listener, gateway).await.unwrap() });
-    let adapter = Adapter { client: reqwest::Client::builder().unix_socket(socket).build().unwrap(),
+    let adapter = Adapter { client: fractal_tls::client_builder().unix_socket(socket).build().unwrap(),
         bearer: "test-only-mcp-credential".into(), profile: Profile::Mcp };
 
     // A default call reads the first page; its cursor continues until next_cursor is null.

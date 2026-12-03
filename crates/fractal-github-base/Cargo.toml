@@ -10,6 +10,7 @@ license = "MIT"
 test-support = ["fractal-secrets/test-support", "dep:parking_lot"]
 
 [dependencies]
+fractal-tls = { path = "../fractal-tls" }
 fractal-secrets = { path = "../fractal-secrets" }
 fractal-schema = { path = "../fractal-schema" }
 anyhow = "1"
@@ -19,7 +20,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 futures-util = "0.3"
 hex = "0.4"
 libc = "0.2"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots-no-provider", "stream"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"

@@ -153,7 +153,7 @@ mod tests {
             let span = tracing::info_span!("without_sdk");
             let _entered = span.enter();
             inject_current_context(|_, _| panic!("invalid context must not inject"));
-            let request = inject_http(reqwest::Client::new().get("http://localhost/v1/health"))
+            let request = inject_http(fractal_tls::client().get("http://localhost/v1/health"))
                 .build()
                 .unwrap();
             assert!(!request.headers().contains_key("traceparent"));
@@ -194,7 +194,7 @@ mod tests {
             let parent = context.span();
             let parent = parent.span_context();
             let expected = format!("00-{}-{}-01", parent.trace_id(), parent.span_id());
-            let http = inject_http(reqwest::Client::new().get("http://localhost/v1/health"))
+            let http = inject_http(fractal_tls::client().get("http://localhost/v1/health"))
                 .build()
                 .unwrap();
             let mut unix = hyper::Request::builder()

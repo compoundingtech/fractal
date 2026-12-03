@@ -1114,7 +1114,7 @@ async fn anonymous_pairing_advertisement_is_static_and_never_notes_presence() {
     let base = format!("http://{}", listener.local_addr().unwrap());
     let app = fractal_daemon::api::fabric_router(state.clone());
     let server = tokio::spawn(async move { axum::serve(listener, app).await });
-    let http = reqwest::Client::new();
+    let http = fractal_tls::client();
     let expected = json!({
         "api_version": fractal_daemon::api::CLIENT_API_VERSION,
         "capabilities": [{"id": "device-key-proofs", "version": 1, "state": "granted"}],

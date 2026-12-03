@@ -68,7 +68,7 @@ fn seed(node: &Node, number: u8, profile: &str, principal: &str, scope: &str,
 // requiring a signed per-read approval, or creating a proposal. A refusal must be exactly 403,
 // not an unavailable daemon, missing route, bad request, or transport failure.
 async fn auth_response(node: &Node, grant: &Grant) -> (u16, String) {
-    let response = reqwest::Client::builder().unix_socket(node.socket()).build().unwrap()
+    let response = fractal_tls::client_builder().unix_socket(node.socket()).build().unwrap()
         .post("http://localhost/v1/client/assistant/propose")
         .bearer_auth(&grant.credential).header("content-type", "application/json")
         .body("{").send().await.unwrap();
@@ -226,7 +226,7 @@ async fn candidate_offline_service_fixtures_replicate_without_authorizing_creden
 }
 
 async fn assert_candidate_issuance_grammar(node: &Node) {
-    let client = reqwest::Client::builder().unix_socket(node.socket()).build().unwrap();
+    let client = fractal_tls::client_builder().unix_socket(node.socket()).build().unwrap();
     let request = json!({"api_version":"st3.client.v0", "device_name":"fixture",
         "assistant_id":"assistant/chatgpt",
         "scopes":["read.assistant.summary", "read.assistant.attention",

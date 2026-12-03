@@ -1778,7 +1778,7 @@ async fn resources_page_keeps_rows_when_sync_forecast_is_unrepresentable() {
             .await
             .unwrap();
     });
-    let client = reqwest::Client::builder()
+    let client = fractal_tls::client_builder()
         .unix_socket(socket.clone())
         .build()
         .unwrap();

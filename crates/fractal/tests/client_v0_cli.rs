@@ -1510,7 +1510,7 @@ async fn conversation_stage_timings_appear_in_performance_report() {
     assert_eq!(frame["id"], "timing");
     assert_eq!(frame["replace"], true);
 
-    let http = reqwest::Client::builder().unix_socket(socket).build().unwrap();
+    let http = fractal_tls::client_builder().unix_socket(socket).build().unwrap();
     let response = http.get("http://localhost/v1/performance").send().await.unwrap();
     assert_eq!(response.status(), reqwest::StatusCode::OK);
     let report: Value = response.json().await.unwrap();

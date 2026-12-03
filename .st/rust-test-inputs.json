@@ -401,6 +401,11 @@
   "fractal-tiles-registry": {
    "extra": []
   },
+  "fractal-tls": {
+   "extra": [
+    "."
+   ]
+  },
   "fractal-tui": {
    "extra": [
     "clients",

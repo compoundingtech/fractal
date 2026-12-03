@@ -132,7 +132,7 @@ async fn wrong_signed_identity_never_reaches_admission_or_confirmation() {
     let server = tokio::spawn(fabric(listener, vec![(receive(None), exchange(1, &bytes))]));
     let mut journal = journal();
     let error = process(
-        &reqwest::Client::new(),
+        &fractal_tls::client(),
         &socket,
         &dir.path().join("journal.json"),
         &mut journal,
@@ -167,7 +167,7 @@ async fn sealed_answer_must_be_acknowledged_before_confirmation() {
         vec![(send, empty.clone()), (receive(Some(1)), empty)],
     ));
     process(
-        &reqwest::Client::new(),
+        &fractal_tls::client(),
         &socket,
         &dir.path().join("journal.json"),
         &mut journal,
@@ -268,7 +268,7 @@ async fn acknowledged_happy_path_confirms_exact_atomic_selectors() {
             ),
         ],
     ));
-    let client = reqwest::Client::builder()
+    let client = fractal_tls::client_builder()
         .no_proxy()
         .unix_socket(st_socket)
         .build()
@@ -304,7 +304,7 @@ async fn uncertain_confirmation_observes_receipt_without_reinstalling_policy() {
             json!({"type":"pairing","reply":{"error":null,"status":{"state":"confirmed","bound_node_id":"node"}}}),
         )],
     ));
-    let blocked = tick(&reqwest::Client::new(), &socket, dir.path())
+    let blocked = tick(&fractal_tls::client(), &socket, dir.path())
         .await
         .unwrap();
     assert!(blocked.blocked.is_empty());
@@ -326,7 +326,7 @@ async fn rejected_admitted_identity_stays_fenced_from_reconciliation() {
     journal.bound_node = Some("node".into());
     super::super::save(&journal_path(dir.path(), "creation"), &journal).unwrap();
     let blocked = tick(
-        &reqwest::Client::new(),
+        &fractal_tls::client(),
         &dir.path().join("absent.sock"),
         dir.path(),
     )
@@ -385,7 +385,7 @@ async fn pruned_receipts_terminalize_durably_without_blocking_other_fleets() {
             stream.get_mut().write_all(&bytes).await.unwrap();
         }
     });
-    let pairing = tick(&reqwest::Client::new(), &socket, dir.path())
+    let pairing = tick(&fractal_tls::client(), &socket, dir.path())
         .await
         .unwrap();
     assert_eq!(pairing.blocked, BTreeSet::from(["uncertain-node".into()]));
@@ -410,7 +410,7 @@ async fn pruned_receipts_terminalize_durably_without_blocking_other_fleets() {
     // Terminal receipts no longer need Fabric, and restart retains both the
     // uncertain identity fence and the independent fleet's confirmed binding.
     let recovered = tick(
-        &reqwest::Client::new(),
+        &fractal_tls::client(),
         &dir.path().join("absent.sock"),
         dir.path(),
     )
@@ -459,7 +459,7 @@ async fn missing_receipt_before_deadline_or_unrelated_error_remains_uncertain() 
             )],
         ));
         assert!(
-            tick(&reqwest::Client::new(), &socket, dir.path())
+            tick(&fractal_tls::client(), &socket, dir.path())
                 .await
                 .is_err()
         );
@@ -531,7 +531,7 @@ async fn concurrent_invite_lock_fences_reconciliation() {
     let _lock = pairing_lock(dir.path(), false).unwrap();
     assert!(
         tick(
-            &reqwest::Client::new(),
+            &fractal_tls::client(),
             &dir.path().join("absent.sock"),
             dir.path()
         )

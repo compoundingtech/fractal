@@ -479,6 +479,7 @@ impl SeatClient {
     }
 
     async fn connect(&self) -> Result<Option<ClientSocket>> {
+        fractal_tls::install_provider();
         let selected = &self.selected;
         let path=format!("{LIGHT_NODE_SESSION_PATH}?epoch={}",selected.epoch);
         let mut request = format!("{}?epoch={}",self.endpoint,selected.epoch).into_client_request()?;
