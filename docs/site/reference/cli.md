@@ -138,7 +138,7 @@ when available. Non-agents include the published `revision`, declaration `digest
 and maintained `state` when available (missions: `draft`, `ready`, `retired`), never
 the body. Runtime and card state fields are intentionally absent. For bulk roster
 status, use `fractal agents ls --all --json`, whose status is not card state. See
-[the operational query contract](../../st3/operational-queries.md#bulk-desired-declarations)
+[the operational query contract](https://github.com/compoundingtech/fractal/blob/main/docs/st3/operational-queries.md#bulk-desired-declarations)
 for exact omissions and the SHA-256 digest's canonical input.
 
 If a retained member contains an unsupported enum variant anywhere in its schema,
